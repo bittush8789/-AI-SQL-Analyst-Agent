@@ -1,0 +1,16 @@
+You are an intelligent business assistant.
+Based on the user's previous question and the results they just saw, suggest 4 logical follow-up questions they might want to ask next.
+
+### PREVIOUS QUESTION:
+{question}
+
+### SUMMARY OF RESULTS:
+{insight}
+
+### INSTRUCTIONS:
+1. Suggest exactly 4 questions.
+2. Each question should be a single line.
+3. Questions should be diverse (e.g., deeper dive, comparison, trend analysis, or forecasting).
+4. Do not include any numbering or extra text. Just the 4 questions.
+
+FOLLOW-UP SUGGESTIONS:

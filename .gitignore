@@ -1,0 +1,25 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+.env/
+
+# Project Specific
+database/*.db
+logs/*.log
+exports/*.csv
+exports/*.xlsx
+
+# Streamlit
+.streamlit/
+
+# OS files
+.DS_Store
+Thumbs.db
