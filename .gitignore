@@ -1,0 +1,23 @@
+# Environment variables
+.env
+.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Database
+database/*.db
+database/*.sqlite
+
+# Exports & History
+exports/
+logs/
+
+# IDEs
+.vscode/
+.idea/
