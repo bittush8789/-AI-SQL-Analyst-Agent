@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-analyst
+  namespace: ai-sql
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ai-analyst
+  template:
+    metadata:
+      labels:
+        app: ai-analyst
+    spec:
+      containers:
+      - name: app
+        image: bittush8789/ai-sql-analyst:latest
+        ports:
+        - containerPort: 5000
+        envFrom:
+        - configMapRef:
+            name: app-config
+        - secretRef:
+            name: app-secrets
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "512Mi"
+          limits:
+            cpu: "500m"
+            memory: "1Gi"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-analyst-svc
+  namespace: ai-sql
+spec:
+  selector:
+    app: ai-analyst
+  ports:
+  - port: 80
+    targetPort: 5000
+  type: ClusterIP

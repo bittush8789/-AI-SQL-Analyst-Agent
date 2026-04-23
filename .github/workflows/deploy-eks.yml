@@ -1,0 +1,33 @@
+name: Deploy to EKS
+
+on:
+  workflow_dispatch: # Manual trigger for production
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy-prod:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+
+    - name: Update Kubeconfig
+      run: aws eks update-kubeconfig --name ai-sql-cluster --region us-east-1
+
+    - name: Deploy Manifests
+      run: |
+        kubectl apply -f k8s/base/configs.yaml
+        kubectl apply -f k8s/base/deployment.yaml
+        kubectl apply -f k8s/eks/ingress.yaml
+        
+    - name: Verify Deployment
+      run: |
+        kubectl rollout status deployment/ai-analyst -n ai-sql
+        kubectl get svc -n ai-sql

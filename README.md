@@ -1,81 +1,102 @@
-# AI SQL Analyst Agent 🤖📊
+# 🚀 AI SQL Analyst Agent - Production Deployment
 
-An AI-powered analytics assistant that converts plain English questions into SQL queries, executes them on a local SQLite database, visualizes the results, and provides business insights.
+An enterprise-grade AI-powered business intelligence platform that converts natural language queries into SQL insights, visualizations, and trend analysis.
 
-## Features 🚀
+[![CI Pipeline](https://github.com/bittush8789/-AI-SQL-Analyst-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/bittush8789/-AI-SQL-Analyst-Agent/actions/workflows/ci.yml)
+[![Deployment KIND](https://github.com/bittush8789/-AI-SQL-Analyst-Agent/actions/workflows/deploy-kind.yml/badge.svg)](https://github.com/bittush8789/-AI-SQL-Analyst-Agent/actions/workflows/deploy-kind.yml)
 
-- **NL to SQL**: Powered by Groq LLMs (Llama 3, Mixtral, Gemma 2).
-- **Auto Schema Reader**: Automatically understands your database structure.
-- **Safe SQL Validator**: Blocks destructive commands and fixes common mapping errors.
-- **Dynamic Visualizations**: Auto-chooses the best Plotly charts (Line, Bar, Pie, etc.).
-- **Business Insights**: AI-generated explanations of data results.
-- **Follow-up Suggestions**: Smart suggestions for deeper analysis.
-- **Export**: Download results as CSV.
-- **Modular Architecture**: Clean, production-ready Python structure.
+---
 
-## Tech Stack 🛠️
+## 🏗 Architecture Overview
 
-- **Frontend**: HTML5, CSS3 (Vanilla), JavaScript (Vanilla)
-- **Backend**: Python Flask
-- **Database**: SQLite
-- **AI/LLM**: Groq API
-- **Libraries**: Pandas, Plotly, Faker, Python-dotenv
+The system is built with a microservices-ready architecture, leveraging modern DevOps and LLMOps practices.
 
-## Setup Instructions 📋
+- **Frontend**: Glassmorphic UI (HTML/CSS/JS)
+- **Backend**: Python Flask (Gunicorn)
+- **Database**: PostgreSQL (RDS) for Production, SQLite for Local
+- **Cache & Sessions**: Redis (ElastiCache)
+- **LLM**: Groq API (Llama-3.3-70B)
+- **Orchestration**: Kubernetes (AWS EKS & local KIND)
+- **CI/CD**: GitHub Actions
 
-### 1. Prerequisites
-- Python 3.8+
-- Groq API Key (Get it from [console.groq.com](https://console.groq.com/))
+---
 
-### 2. Clone and Install
+## 🚀 Getting Started
+
+### 1. Local Development (Docker Compose)
+The easiest way to run the full stack locally:
+
 ```bash
-git clone <repository-url>
-cd ai_sql_analyst
-pip install -r requirements.txt
+docker-compose up --build
 ```
+Access the app at `http://localhost:5000`.
 
-### 3. Configure Environment
-Create a `.env` file in the root directory:
-```env
-GROQ_API_KEY=your_groq_api_key_here
-DB_PATH=database/company.db
-```
+### 2. Local Kubernetes Testing (KIND)
+Test the production-grade manifests locally in a KIND cluster:
 
-### 4. Seed the Database
-Generate 500+ records of realistic Indian business data:
 ```bash
-python database/seed_data.py
+# Create cluster with Ingress support
+kind create cluster --config k8s/kind/kind-config.yaml
+
+# Apply manifests
+kubectl apply -f k8s/base/configs.yaml
+kubectl apply -f k8s/base/deployment.yaml
 ```
 
-### 5. Run the App
-```bash
-python app.py
-```
-Open your browser and navigate to `http://127.0.0.1:5000`.
+---
 
-## Example Prompts to Try 💡
+## ☁️ Production Infrastructure (AWS)
 
-- "Which city generated the highest revenue?"
-- "Top 10 customers by total sales amount."
-- "Show monthly sales trend for the last year."
-- "Compare revenue between Delhi and Mumbai."
-- "Which sales rep performed best in the North region?"
-- "Show products with price greater than 5000."
-- "Average order value by category."
+The production environment is orchestrated via **Terraform** and deployed on **AWS EKS**.
 
-## Project Structure 📂
+### Components:
+- **EKS Cluster**: Managed Kubernetes control plane.
+- **RDS PostgreSQL**: Multi-AZ relational database.
+- **ElastiCache Redis**: High-performance caching and session management.
+- **ALB Ingress**: AWS Load Balancer Controller for external traffic.
+- **ACM SSL**: Managed SSL certificates for secure HTTPS.
 
-- `agents/`: AI logic for SQL generation, validation, and insights.
-- `database/`: SQLite database and seeding scripts.
-- `static/`: Frontend assets (CSS, JS).
-- `templates/`: HTML templates.
-- `utils/`: Database and logging utilities.
-- `exports/`: CSV exports and query history.
+---
 
-## Troubleshooting 🔧
+## 🤖 LLMOps Implementation
 
-- **Groq API Error**: Ensure your API key is correct and you have remaining quota.
-- **Database Locked**: Close any other tools accessing `company.db`.
-- **Missing Dependencies**: Run `pip install -r requirements.txt` again.
+Our production LLM layer ensures reliability and cost-efficiency:
+- **Prompt Versioning**: Managed via template structures.
+- **Retry Logic**: Exponential backoff for API resiliency.
+- **Latency Tracking**: Real-time monitoring of LLM response times.
+- **Token Metrics**: Usage tracking and cost estimation per request.
+- **Model Fallback**: Automated fallback to secondary models if primary fails.
 
-Built with ❤️ by Bittu Sharma
+---
+
+## 📊 Monitoring & Observability
+
+- **Prometheus**: Scrapes application metrics from `/metrics`.
+- **Grafana**: Visualizes request rates, error codes, and pod health.
+- **CloudWatch**: Logs aggregation and EKS cluster health monitoring.
+
+---
+
+## 🛠 CI/CD Workflow
+
+1. **Linting & Unit Testing**: Ensures code quality on every push.
+2. **Docker Build**: Creates optimized multi-stage images.
+3. **Registry Push**: Images are pushed to **Amazon ECR**.
+4. **Staging (KIND)**: Automated deployment to KIND cluster for smoke testing.
+5. **Production (EKS)**: Blue/Green or Rolling update to the EKS cluster.
+
+---
+
+## 🔒 Security Standards
+
+- **Non-root user**: Application runs as a restricted user inside containers.
+- **Secrets Management**: Sensitive data stored in Kubernetes Secrets / AWS Secrets Manager.
+- **Network Policies**: Restricted pod-to-pod communication.
+
+---
+
+## 📝 License
+Distributed under the MIT License. See `LICENSE` for more information.
+
+**Author**: Bittu Sharma  
+**Repository**: [AI SQL Analyst Agent](https://github.com/bittush8789/-AI-SQL-Analyst-Agent)
